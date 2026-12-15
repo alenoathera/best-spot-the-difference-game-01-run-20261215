@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twin Lens — Spot the Difference</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="hud-bar" aria-label="Game status and controls">
+      <div class="hud-left">
+        <button id="btn-levels" class="btn btn-ghost" type="button" title="Choose Scene (Esc)">
+          <span class="btn-icon" aria-hidden="true">&#9776;</span>
+          <span id="hud-level-name">Lv.1 · Clockmaker's Parlor</span>
+        </button>
+        <button id="btn-mute" class="btn btn-icon-only" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          <span id="mute-label">SFX On</span>
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="stat-pill stat-remaining" aria-live="polite">
+          <span class="stat-label">Remaining</span>
+          <span id="hud-remaining" class="stat-value">6</span>
+          <span id="hud-found-of" class="stat-sub">0 / 6 found</span>
+        </div>
+        <div id="hud-pips" class="diff-pips" aria-hidden="true"></div>
+        <div id="stat-timer-box" class="stat-pill stat-timer">
+          <span class="stat-label">Time</span>
+          <span id="hud-timer" class="stat-value">01:30</span>
+        </div>
+        <div class="stat-pill stat-streak">
+          <span class="stat-label">Streak</span>
+          <span id="hud-streak" class="stat-value">1x</span>
+        </div>
+        <div class="stat-pill stat-score">
+          <span class="stat-label">Score</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-hint" class="btn btn-accent" type="button" title="Pulse hint region (H)">
+          Hint <kbd>H</kbd> <span id="hint-cooldown"></span>
+        </button>
+        <button id="btn-restart" class="btn btn-ghost" type="button" title="Restart scene (R)">
+          Restart <kbd>R</kbd>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" aria-label="Twin comparison panels">
+      <section class="panel-card">
+        <div class="panel-header">
+          <span class="panel-tag">PANEL A · ORIGINAL</span>
+          <span id="toast-left" class="panel-toast"></span>
+        </div>
+        <canvas id="canvas-left" width="600" height="560" aria-label="Original scene panel"></canvas>
+      </section>
+
+      <div class="stage-divider" aria-hidden="true">
+        <div class="divider-line"></div>
+        <div class="divider-badge">VS</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <section class="panel-card">
+        <div class="panel-header">
+          <span class="panel-tag panel-tag-b">PANEL B · ALTERED</span>
+          <span id="toast-right" class="panel-toast"></span>
+        </div>
+        <canvas id="canvas-right" width="600" height="560" aria-label="Altered scene panel"></canvas>
+      </section>
+    </main>
+
+    <footer class="footer-bar">
+      <span class="controls-hint">
+        Click either panel or use <kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> + <kbd>Enter</kbd> to mark &middot; <kbd>H</kbd> Hint region &middot; <kbd>R</kbd> Restart
+      </span>
+      <span id="hud-feedback" class="feedback-banner" aria-live="polite">Find all subtle changes between the twin scenes.</span>
+      <span id="hud-seed" class="seed-pill">Seed #1</span>
+    </footer>
+
+    <div id="overlay-title" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="title-heading">
+      <div class="modal-card modal-title">
+        <div class="title-eyebrow">OPTICAL INSPECTION PUZZLE</div>
+        <h1 id="title-heading" class="title-main">Twin Lens</h1>
+        <p class="title-sub">
+          Examine paired hand-crafted illustrations side by side. Spot colour swaps, shifted objects, missing details, and pattern changes before time runs out.
+        </p>
+        <div id="level-grid" class="level-grid"></div>
+        <div class="title-actions">
+          <button id="btn-play-selected" class="btn btn-primary btn-lg" type="button">Start Hunt</button>
+          <div class="title-meta">
+            <span>Wrong click: <strong>-5s</strong> &amp; streak reset</span>
+            <span>&middot;</span>
+            <span>Hint pulses a general region</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-end" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="end-heading">
+      <div class="modal-card modal-end">
+        <div id="end-badge" class="end-badge">SCENE CLEARED</div>
+        <h2 id="end-heading" class="end-title">Sharp Eyes!</h2>
+        <div id="end-stars" class="end-stars" aria-label="Star rating"></div>
+        <div class="end-stats-grid">
+          <div class="end-stat">
+            <span class="end-stat-label">Found</span>
+            <span id="end-found" class="end-stat-val">6 / 6</span>
+          </div>
+          <div class="end-stat">
+            <span class="end-stat-label">Time Left</span>
+            <span id="end-time" class="end-stat-val">00:48</span>
+          </div>
+          <div class="end-stat">
+            <span class="end-stat-label">Accuracy</span>
+            <span id="end-accuracy" class="end-stat-val">92%</span>
+          </div>
+          <div class="end-stat">
+            <span class="end-stat-label">Best Streak</span>
+            <span id="end-streak" class="end-stat-val">5x</span>
+          </div>
+          <div class="end-stat">
+            <span class="end-stat-label">Total Score</span>
+            <span id="end-score" class="end-stat-val">2,450</span>
+          </div>
+          <div class="end-stat">
+            <span class="end-stat-label">Hints Used</span>
+            <span id="end-hints" class="end-stat-val">0</span>
+          </div>
+        </div>
+        <div class="end-actions">
+          <button id="btn-next-level" class="btn btn-primary btn-lg" type="button">Next Scene</button>
+          <button id="btn-replay" class="btn btn-ghost btn-lg" type="button">Replay Scene</button>
+          <button id="btn-to-menu" class="btn btn-ghost btn-lg" type="button">Scene Select</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
